@@ -16,8 +16,21 @@ function describeIfRelevant(remainingDays, icon, action, name) {
   return `${icon} Сегодня: ${action} «${name}»`;
 }
 
+// GitHub иногда не может на 1-2 попытки достучаться до api.telegram.org — пробуем несколько раз
+async function fetchWithRetry(url, options, attempts = 3) {
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await fetch(url, options);
+    } catch (err) {
+      if (i === attempts) throw err;
+      console.log(`Попытка ${i} не удалась (${err.message}), повтор через 3 сек...`);
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+  }
+}
+
 async function main() {
-  const res = await fetch(`${FIREBASE_URL}/plants.json`);
+  const res = await fetchWithRetry(`${FIREBASE_URL}/plants.json`);
   const plants = (await res.json()) || [];
 
   const messages = [];
@@ -39,7 +52,7 @@ async function main() {
   const text = `🌱 Home Garden\n\n${messages.join('\n')}`;
 
   for (const chatId of CHAT_IDS) {
-    await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    await fetchWithRetry(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

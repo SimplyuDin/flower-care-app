@@ -447,7 +447,6 @@ function renderPlantList(plants) {
       </div>
       <div class="plant-tile-info">
         <div class="plant-tile-name">${p.name}</div>
-        ${p.note ? `<div class="plant-tile-note">${p.note}</div>` : ''}
         <div class="countdown-bar"><div class="countdown-bar-fill ${overdue ? 'overdue' : ''}" style="width:${elapsedPct}%"></div></div>
         <div class="plant-tile-status ${overdue ? 'overdue' : ''}">
           ${overdue ? '⚠️ Пора позаботиться' : formatCountdown(remainingMs)}
